@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Billet d'invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#16466a,#081b2c 55%,#020b14);font-family:Poppins,sans-serif;color:#fff}.ticket{position:relative;width:min(100%,460px);padding:34px 28px 28px;border:1px solid #7dd3fc66;border-radius:28px;background:linear-gradient(145deg,#0d2c46f5,#071a2bf5);box-shadow:0 28px 90px #0009,0 0 40px #38bdf822;overflow:hidden}.ticket:before,.ticket:after{content:"";position:absolute;left:-11px;right:-11px;height:20px;border-radius:50%;background:#081b2c}.ticket:before{top:-12px}.ticket:after{bottom:-12px}.fields{display:grid;gap:14px}.field{padding:15px 17px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08}.label{display:block;margin-bottom:5px;color:#7dd3fc;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.value{display:block;font-family:'Playfair Display',serif;font-size:clamp(20px,6vw,27px);line-height:1.2;overflow-wrap:anywhere}.value.small{font-family:Poppins,sans-serif;font-size:17px;font-weight:600}.status{margin:16px 0 0;color:#f8b4b4;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+<main class="ticket" aria-live="polite"><div class="fields">
+<section class="field"><span class="label">Nom de l'invité</span><strong class="value" id="name">—</strong></section>
+<section class="field"><span class="label">Table</span><strong class="value small" id="table">—</strong></section>
+<section class="field"><span class="label">Choix de boisson</span><strong class="value small" id="drink">En attente de confirmation</strong></section>
+</div><p class="status" id="status" hidden></p></main>
+<script src="config.js"></script>
+<script>
+const params=new URLSearchParams(location.search),id=params.get("invite"),$=s=>document.querySelector(s);
+function show(data){if(!data||!data.nom){invalid();return}$("#name").textContent=(data.civilite?data.civilite+" ":"")+data.nom;$("#table").textContent=data.table||"Non attribuée";$("#drink").textContent=data.boissons||"En attente de confirmation"}
+function invalid(message="Code invalide ou invitation désactivée."){$(".fields").hidden=true;$("#status").hidden=false;$("#status").textContent=message}
+async function load(){if(!id){invalid();return}if(CONFIG.ENDPOINT){try{const r=await fetch(CONFIG.ENDPOINT+"?action=ticket&id="+encodeURIComponent(id));const d=await r.json();if(d.error){invalid();return}show(d)}catch(e){invalid("Impossible de charger le billet. Vérifiez votre connexion.")}return}const invites=JSON.parse(localStorage.getItem("invites")||"[]"),guest=invites.find(i=>i.id===id);if(!guest){invalid();return}const replies=JSON.parse(localStorage.getItem("rsvp")||"[]").filter(r=>r.inviteId===id).sort((a,b)=>new Date(a.date)-new Date(b.date));show({...guest,boissons:replies.length?replies[replies.length-1].boissons:""})}
+load();
+</script>
+</body>
+</html>
